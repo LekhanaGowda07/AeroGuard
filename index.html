@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroGuard - Smart Air Quality & Respirator Monitoring</title>
+
+    <meta name="description" content="Real-time Air Quality Index and Respiratory Health Monitoring System">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <i class="ph ph-wind logo-icon"></i>
+                <h1 class="logo-text">AeroGuard</h1>
+            </div>
+            <ul class="nav-links" id="sidebar-nav">
+                <li class="active"><a href="#" data-target="view-dashboard"><i class="ph ph-squares-four"></i>
+                        <span>Dashboard</span></a></li>
+                <li><a href="#" data-target="view-insights"><i class="ph ph-chart-line-up"></i>
+                        <span>Insights</span></a></li>
+                <li><a href="#" data-target="view-health"><i class="ph ph-warning-circle"></i> <span>Health
+                            Alerts</span></a>
+                </li>
+                <li><a href="#" data-target="view-locations"><i class="ph ph-map-pin"></i> <span>Locations</span></a>
+                </li>
+                <li class="about-nav"><a href="#" data-target="view-about"><i class="ph ph-info"></i> <span>About
+                            Project</span></a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Top Header -->
+            <header class="top-bar">
+                <div class="search-container">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="location-search" placeholder="Search city for AQI data..."
+                        aria-label="Search city">
+                    <button id="detect-location-btn" class="icon-btn" title="Detect My Location">
+                        <i class="ph ph-crosshair"></i>
+                    </button>
+                </div>
+
+                <div class="top-actions">
+                    <div class="date-time-display">
+                        <span id="current-date">--</span>
+                        <span id="current-time">--:--</span>
+                    </div>
+                    <button class="icon-btn theme-toggle" id="theme-toggle" aria-label="Toggle Dark Mode">
+                        <i class="ph ph-moon" id="theme-icon"></i>
+                    </button>
+
+                    <div class="nav-dropdown-container">
+                        <button class="icon-btn notifications-toggle" aria-label="Notifications"
+                            id="nav-btn-notifications" onclick="this.nextElementSibling.classList.toggle('show')">
+                            <i class="ph ph-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        <div class="dropdown-menu glass-panel">
+                            <h4>Recent Alerts</h4>
+                            <ul>
+                                <li><i class="ph-fill ph-warning-circle" style="color:var(--aqi-orange)"></i> Delhi AQI
+                                    Spike</li>
+                                <li><i class="ph-fill ph-check-circle" style="color:var(--aqi-green)"></i> London
+                                    Cleared</li>
+                                <li><i class="ph-fill ph-info" style="color:#0ea5e9"></i> System Report</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="nav-dropdown-container">
+                        <div class="top-profile glass-panel" id="nav-btn-profile"
+                            onclick="this.nextElementSibling.classList.toggle('show')">
+                            <img src="https://ui-avatars.com/api/?name=Guest+User&background=random" alt="User"
+                                class="avatar-sm">
+                            <span>Guest</span>
+                            <i class="ph ph-caret-down"></i>
+                        </div>
+                        <div class="dropdown-menu glass-panel text-center">
+                            <img src="https://ui-avatars.com/api/?name=Guest+User&background=0ea5e9&color=fff"
+                                alt="User" class="avatar-lg mx-auto mb-10">
+                            <h4>Guest User</h4>
+                            <p class="text-sm color-muted">Standard Account</p>
+                            <button class="btn-primary mt-10 w-full"
+                                onclick="document.getElementById('auth-modal').classList.add('active')">Sign In to
+                                Save</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SPA Views Container -->
+            <div class="views-container">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="app-view active">
+
+                    <div class="dashboard-header cell-full">
+                        <div>
+                            <h2 class="greeting">Air Quality Overview</h2>
+                            <p class="location-context">Showing real-time data for <b id="display-location">San
+                                    Francisco, CA</b></p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-layout">
+                        <!-- Left Main Area (Grid) -->
+                        <div class="dashboard-main-col">
+                            <div class="dashboard-grid">
+                                <!-- AQI Widget -->
+                                <div class="widget glass-panel aqi-widget cell-main">
+                                    <div class="widget-header">
+                                        <h3>Current AQI</h3>
+                                        <div class="status-badge" id="aqi-status-badge">Moderate</div>
+                                    </div>
+                                    <div class="aqi-gauge-container">
+                                        <div class="circular-gauge" id="main-aqi-gauge">
+                                            <div class="gauge-inner">
+                                                <h1 class="aqi-value" id="main-aqi-value">75</h1>
+                                                <span class="aqi-label">US AQI</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="aqi-message" id="aqi-brief-message">Loading standard air quality limits...
+                                    </p>
+                                </div>
+
+                                <!-- Weather Widget -->
+                                <div class="widget glass-panel weather-widget cell-side">
+                                    <div class="widget-header">
+                                        <h3>Weather Conditions</h3>
+                                    </div>
+                                    <div class="weather-content">
+                                        <div class="weather-main">
+                                            <i class="ph-fill ph-cloud-sun weather-icon"></i>
+                                            <div class="temp">
+                                                <span id="current-temp">--</span>°C
+                                            </div>
+                                        </div>
+                                        <div class="weather-details">
+                                            <div class="detail-item">
+                                                <i class="ph ph-drop"></i>
+                                                <div>
+                                                    <span class="detail-label">Humidity</span>
+                                                    <span class="detail-val" id="humidity-val">--%</span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="ph ph-wind"></i>
+                                                <div>
+                                                    <span class="detail-label">Wind</span>
+                                                    <span class="detail-val" id="wind-val">--</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Smart Insights Widget -->
+                                <div class="widget glass-panel insights-widget cell-side-lower">
+                                    <div class="widget-header">
+                                        <h3><i class="ph ph-brain"></i> Smart AI Insights</h3>
+                                    </div>
+                                    <div class="insights-content" id="dynamic-insight">
+                                        <div class="insight-box">
+                                            <i class="ph-fill ph-sparkle"></i>
+                                            <p>Warming up AI insight generator...</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Pollutants Widget -->
+                                <div class="widget glass-panel pollutants-widget cell-wide">
+                                    <div class="widget-header">
+                                        <h3>Primary Pollutants</h3>
+                                        <span class="unit-label">µg/m³</span>
+                                    </div>
+                                    <div class="pollutants-grid">
+                                        <div class="pollutant-card" data-pol="pm25">
+                                            <div class="pol-name">PM2.5</div>
+                                            <div class="pol-value" id="pol-pm25">--</div>
+                                            <div class="pol-bar">
+                                                <div class="fill" style="width: 0%; background: var(--aqi-yellow);">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="pollutant-card" data-pol="pm10">
+                                            <div class="pol-name">PM10</div>
+                                            <div class="pol-value" id="pol-pm10">--</div>
+                                            <div class="pol-bar">
+                                                <div class="fill" style="width: 0%; background: var(--aqi-green);">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="pollutant-card" data-pol="no2">
+                                            <div class="pol-name">NO₂</div>
+                                            <div class="pol-value" id="pol-no2">--</div>
+                                            <div class="pol-bar">
+                                                <div class="fill" style="width: 0%; background: var(--aqi-green);">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="pollutant-card" data-pol="so2">
+                                            <div class="pol-name">SO₂</div>
+                                            <div class="pol-value" id="pol-so2">--</div>
+                                            <div class="pol-bar">
+                                                <div class="fill" style="width: 0%; background: var(--aqi-green);">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="pollutant-card" data-pol="o3">
+                                            <div class="pol-name">O₃</div>
+                                            <div class="pol-value" id="pol-o3">--</div>
+                                            <div class="pol-bar">
+                                                <div class="fill" style="width: 0%; background: var(--aqi-yellow);">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="pollutant-card" data-pol="co">
+                                            <div class="pol-name">CO</div>
+                                            <div class="pol-value" id="pol-co">--</div>
+                                            <div class="pol-bar">
+                                                <div class="fill" style="width: 0%; background: var(--aqi-green);">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Chart Visualization -->
+                                <div class="widget glass-panel chart-widget cell-full">
+                                    <div class="widget-header">
+                                        <h3>AQI Trend (Last 24 Hours)</h3>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="aqiTrendChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Sidebar Column (NEW) -->
+                        <div class="dashboard-right-col">
+
+                            <!-- Profile Mini Card -->
+                            <div class="glass-panel right-module profile-module text-center">
+                                <img src="https://ui-avatars.com/api/?name=Guest+User&background=0ea5e9&color=fff"
+                                    alt="User" class="avatar-lg">
+                                <h3 class="mt-10">Guest User</h3>
+                                <p class="text-sm color-muted">Standard Account</p>
+                                <button class="btn-primary mt-10 w-full"
+                                    onclick="document.getElementById('auth-modal').classList.add('active')">Sign In to
+                                    Save Data</button>
+                            </div>
+
+                            <!-- Notifications Mini Feed -->
+                            <div class="glass-panel right-module notif-module">
+                                <h3 class="module-title"><i class="ph ph-bell-ringing"></i> Recent Alerts</h3>
+                                <ul class="feed-list">
+                                    <li class="feed-item warning">
+                                        <div class="feed-icon"><i class="ph-fill ph-warning-circle"></i></div>
+                                        <div class="feed-content">
+                                            <h4>Delhi AQI Spike</h4>
+                                            <p>AQI crossed 200 threshold.</p>
+                                            <span class="feed-time">1 hr ago</span>
+                                        </div>
+                                    </li>
+                                    <li class="feed-item safe">
+                                        <div class="feed-icon"><i class="ph-fill ph-check-circle"></i></div>
+                                        <div class="feed-content">
+                                            <h4>London Cleared</h4>
+                                            <p>Air quality returned to Good.</p>
+                                            <span class="feed-time">3 hrs ago</span>
+                                        </div>
+                                    </li>
+                                    <li class="feed-item neutral">
+                                        <div class="feed-icon"><i class="ph-fill ph-info"></i></div>
+                                        <div class="feed-content">
+                                            <h4>System Report</h4>
+                                            <p>Weekly health summary generated.</p>
+                                            <span class="feed-time">1 day ago</span>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Quick Locations -->
+                            <div class="glass-panel right-module loc-module">
+                                <h3 class="module-title"><i class="ph ph-star"></i> Favorites</h3>
+                                <ul class="quick-loc-list" id="sidebar-loc-list">
+                                    <!-- Populated via JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. INSIGHTS VIEW -->
+                <section id="view-insights" class="app-view">
+                    <div class="glass-panel page-wrapper">
+                        <h1><i class="ph ph-chart-line-up"></i> Deep Analytics & Insights</h1>
+                        <p class="subtitle">AI-driven patterns of atmospheric data for respiratory health.</p>
+
+                        <div class="insights-page-grid mt-24">
+                            <div class="insight-big-card">
+                                <h3>Pollution Breakdown Matrix</h3>
+                                <p>PM2.5 continues to be the dominant driver of your local AQI. Historical charts show
+                                    an average peak around 6:00 PM local time due to traffic density.</p>
+                            </div>
+                            <div class="insight-big-card warning-tint">
+                                <h3>Asthma Predictive Model</h3>
+                                <p>Based on current 7-day weather trajectories, humidity drops combined with increasing
+                                    pollen indicators suggest a higher risk of asthmatic complications next week.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. HEALTH ALERTS VIEW -->
+                <section id="view-health" class="app-view">
+                    <div class="glass-panel page-wrapper">
+                        <h1><i class="ph ph-lungs"></i> Personalized Health Matrix</h1>
+                        <p class="subtitle">Real-time medical recommendations scaled to active pollution parameters.</p>
+
+                        <div class="widget health-widget cell-full mt-24">
+                            <div class="tabs-container">
+                                <div class="tab-buttons">
+                                    <button class="tab-btn active" data-target="health-general">General Public</button>
+                                    <button class="tab-btn" data-target="health-asthma">Asthma Patients</button>
+                                    <button class="tab-btn" data-target="health-copd">COPD & Elders</button>
+                                </div>
+                                <div class="tab-panels mt-10">
+                                    <div class="tab-panel active" id="health-general">
+                                        <div class="advice-card safe">
+                                            <i class="ph-fill ph-person-simple-walk"></i>
+                                            <div class="advice-content">
+                                                <h4>Enjoy Outdoor Activities</h4>
+                                                <p>Given the current AQI, it is safe for general outdoor activities.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-panel" id="health-asthma">
+                                        <div class="advice-card warning">
+                                            <i class="ph-fill ph-lungs"></i>
+                                            <div class="advice-content">
+                                                <h4>Carry Your Inhaler</h4>
+                                                <p>Particulate matter fluctuates. You might experience breathing
+                                                    discomfort if you exercise extensively outside.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-panel" id="health-copd">
+                                        <div class="advice-card caution">
+                                            <i class="ph-fill ph-mask-face"></i>
+                                            <div class="advice-content">
+                                                <h4>Consider Masking Precaution</h4>
+                                                <p>Sensitive individuals should limit prolonged outdoor exertion as a
+                                                    precaution against rising particulate matter.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. LOCATIONS VIEW -->
+                <section id="view-locations" class="app-view">
+                    <div class="glass-panel page-wrapper">
+                        <div class="locations-header">
+                            <div>
+                                <h1><i class="ph ph-map-pin"></i> Saved Locations</h1>
+                                <p class="subtitle">Quickly monitor multiple global stations.</p>
+                            </div>
+                            <button class="btn-primary" onclick="window.openLocModal()"><i class="ph ph-plus"></i> Add
+                                New</button>
+                        </div>
+
+                        <div class="locations-card-grid mt-24" id="page-loc-grid">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. ABOUT PROJECT VIEW -->
+                <section id="view-about" class="app-view">
+                    <div class="glass-panel page-wrapper center-page">
+                        <i class="ph-fill ph-wind tech-logo"></i>
+                        <h1>AeroGuard Monitoring System</h1>
+                        <p class="subtitle">Version 2.0.0 — OpenWeatherMap Integration</p>
+
+                        <div class="about-content mt-24 text-left">
+                            <h3>Project Objective</h3>
+                            <p>Build a user-friendly dashboard that displays real-time air quality data, weather
+                                updates, and personalized health recommendations for users, especially those with
+                                respiratory diseases.</p>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Login/Signup Modal -->
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal-content glass-panel">
+            <button class="modal-close" onclick="document.getElementById('auth-modal').classList.remove('active')"><i
+                    class="ph ph-x"></i></button>
+            <div class="modal-header">
+                <h2>Join AeroGuard</h2>
+                <p class="color-muted">Track your respiratory health natively.</p>
+            </div>
+            <form id="auth-form" class="auth-form mt-24">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="auth-name" placeholder="John Doe" required>
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="auth-email" placeholder="john@example.com" required>
+                </div>
+                <button type="submit" class="btn-primary w-full mt-24">Create Account / Sign In</button>
+            </form>
+            <p class="text-center mt-24 text-sm color-muted">By continuing, you agree to our Terms of Service.</p>
+        </div>
+    </div>
+
+    <!-- Add/Edit Location Modal -->
+    <div id="loc-modal" class="modal-overlay">
+        <div class="modal-content glass-panel">
+            <button class="modal-close" onclick="document.getElementById('loc-modal').classList.remove('active')"><i
+                    class="ph ph-x"></i></button>
+            <div class="modal-header">
+                <h2 id="loc-modal-title">Add Location</h2>
+            </div>
+            <form id="loc-form" class="auth-form mt-24">
+                <div class="input-group">
+                    <label>City Name</label>
+                    <input type="text" id="loc-input-name" placeholder="E.g., London" required>
+                    <input type="hidden" id="loc-edit-index" value="-1">
+                </div>
+                <button type="submit" class="btn-primary w-full mt-24" id="loc-modal-btn">Save Location</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js?v=9.0.0"></script>
+</body>
+
+</html>
